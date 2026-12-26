@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Picker</title><style>body{font:18px -apple-system,system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;padding:20px;text-align:center;color-scheme:light dark}</style></head><body><p id="m">Loading...</p><script>
+(async()=>{const m=document.getElementById('m');try{
+const h=location.hash.slice(1);if(!h){m.textContent='Please open the full link you were sent.';return}
+const b=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
+const k=await crypto.subtle.importKey('raw',b(h),'AES-GCM',false,['decrypt']);
+const r=await fetch('data.bin');if(!r.ok)throw 0;
+const total=+r.headers.get('content-length')||15099415;const rd=r.body.getReader();const parts=[];let n=0;
+for(;;){const x=await rd.read();if(x.done)break;parts.push(x.value);n+=x.value.length;m.textContent='Loading... '+Math.min(99,Math.round(n/total*100))+'%'}
+const a=new Uint8Array(await new Blob(parts).arrayBuffer());
+const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},k,a.slice(12));
+const t=new TextDecoder().decode(p);document.open();document.write(t);document.close();
+}catch(e){m.textContent='Could not open this. Check your internet, then open the full link again.'}})();
+</script></body></html>
